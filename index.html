@@ -1,1 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anadolu Sofrası — QR Menü</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --text: #1f1a17;
+      --muted: #6e6259;
+      --accent: #b8442a;
+      --accent-soft: #f9ebe7;
+      --border: #ebe4dc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.25rem; color: var(--accent); }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
+    .btn-qr {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .menu-list { display: flex; flex-direction: column; gap: 12px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .item h3 { font-size: 1rem; margin-bottom: 4px; }
+    .item p { font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+    .item-right { text-align: right; flex-shrink: 0; }
+    .price { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 0.98rem; }
+    .qty-controls { display: inline-flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cart-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 648px;
+      background: var(--text);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .modal h2 { margin-bottom: 8px; font-size: 1.1rem; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; word-break: break-all; }
+    .modal img {
+      width: 220px;
+      height: 220px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .modal a {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      text-decoration: underline;
+    }
+    .btn-row { display: flex; gap: 8px; }
+    .secondary-btn, .close-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .secondary-btn { background: var(--accent-soft); color: var(--accent); }
+    .close-btn { background: var(--text); color: #fff; }
+    .qr-note { font-size: 0.8rem; color: var(--accent); margin-bottom: 10px; display: none; }
+    .summary-list { text-align: left; margin: 12px 0; max-height: 220px; overflow-y: auto; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>Anadolu Sofrası</h1>
+        <p>Ev Yemekleri &amp; Izgara • Wi-Fi: Anadolu2026</p>
+      </div>
+      <button class="btn-qr" onclick="openQR()">QR Kod</button>
+    </div>
+  </header>
 
+  <main class="container">
+    <input type="text" id="searchInput" class="search-box" placeholder="Menüde ara (ör. mercimek, kebap)..." oninput="renderMenu()">
+    <div class="cats" id="catBar"></div>
+    <div class="menu-list" id="menuList"></div>
+  </main>
+
+  <div class="cart-bar" id="cartBar" onclick="openCart()">
+    <span id="cartCount">0 ürün seçildi</span>
+    <strong id="cartTotal">0 TL • Hesabı Gör</strong>
+  </div>
+
+  <div class="modal-bg" id="qrModal" onclick="if (event.target === this) closeModals()">
+    <div class="modal">
+      <h2>Masa QR Kodu</h2>
+      <p id="qrUrlText"></p>
+      <img id="qrImg" alt="Menü QR Kodu" onerror="showQrError()">
+      <p id="qrError" class="qr-note">QR görseli şu an yüklenemedi. Aşağıdaki linki kopyalayıp herhangi bir QR oluşturucuya yapıştırabilirsin.</p>
+      <div><a id="qrLink" href="#" target="_blank" rel="noopener">Site linkini yeni sekmede aç</a></div>
+      <div class="btn-row">
+        <button class="secondary-btn" onclick="copyQrLink(this)">Linki Kopyala</button>
+        <button class="close-btn" onclick="closeModals()">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="cartModal" onclick="if (event.target === this) closeModals()">
+    <div class="modal">
+      <h2>Masam / Hesap Özeti</h2>
+      <div class="summary-list" id="summaryList"></div>
+      <p><strong id="summaryTotal"></strong></p>
+      <button class="close-btn" onclick="closeModals()">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_URL = "https://eflall.github.io/anadolu-menu/";
+    const MENU = [
+      { id: 1, cat: "Çorbalar", name: "Süzme Mercimek", desc: "Kızgın tereyağı ve taze limon ile", price: 95 },
+      { id: 2, cat: "Çorbalar", name: "Ezogelin Çorbası", desc: "Nane ve pul biberli klasik tarif", price: 95 },
+      { id: 3, cat: "Ana Yemekler", name: "Kuru Fasulye & Pilav", desc: "Tereyağlı pirinç pilavı ve turşu ile", price: 190 },
+      { id: 4, cat: "Ana Yemekler", name: "Hünkar Beğendi", desc: "Köz patlıcan beğendi üzerinde kuzu tas kebabı", price: 320 },
+      { id: 5, cat: "Izgaralar", name: "Kasap Köfte", desc: "Piyaz, köz biber ve lavaş eşliğinde", price: 270 },
+      { id: 6, cat: "Izgaralar", name: "Tavuk Şiş", desc: "Özel soslu tavuk göğsü, bulgur pilavı ile", price: 240 },
+      { id: 7, cat: "Tatlılar", name: "Fırın Sütlaç", desc: "Fındık kırıklı, günlük taze", price: 110 },
+      { id: 8, cat: "İçecekler", name: "Yayık Ayran", desc: "Bol köpüklü, soğuk", price: 50 },
+      { id: 9, cat: "İçecekler", name: "Demleme Çay", desc: "İnce belli bardakta", price: 25 }
+    ];
+
+    let activeCat = "Tümü";
+    let currentQrUrl = FALLBACK_URL;
+    const cart = {};
+
+    function getTargetUrl() {
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        return window.location.href.split("#")[0];
+      }
+      return FALLBACK_URL;
+    }
+
+    function renderCats() {
+      const cats = ["Tümü", ...new Set(MENU.map(m => m.cat))];
+      document.getElementById("catBar").innerHTML = cats.map(c =>
+        `<button class="cat-btn ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderCats();
+      renderMenu();
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      updateCartBar();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filtered = MENU.filter(item =>
+        (activeCat === "Tümü" || item.cat === activeCat) &&
+        (item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q))
+      );
+
+      document.getElementById("menuList").innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        return `
+          <div class="item">
+            <div>
+              <h3>${item.name}</h3>
+              <p>${item.desc}</p>
+            </div>
+            <div class="item-right">
+              <div class="price">${item.price} TL</div>
+              <div class="qty-controls">
+                ${qty > 0 ? `<button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button><span>${qty}</span>` : ""}
+                <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateCartBar() {
+      let count = 0;
+      let total = 0;
+      for (const id in cart) {
+        const item = MENU.find(m => m.id === Number(id));
+        count += cart[id];
+        total += item.price * cart[id];
+      }
+      const bar = document.getElementById("cartBar");
+      bar.style.display = count > 0 ? "flex" : "none";
+      document.getElementById("cartCount").textContent = `${count} ürün seçildi`;
+      document.getElementById("cartTotal").textContent = `${total} TL • Hesabı Gör`;
+    }
+
+    function openQR() {
+      currentQrUrl = getTargetUrl();
+      const img = document.getElementById("qrImg");
+      document.getElementById("qrError").style.display = "none";
+      img.style.display = "inline-block";
+      document.getElementById("qrUrlText").textContent = currentQrUrl;
+      document.getElementById("qrLink").href = currentQrUrl;
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(currentQrUrl)}`;
+      document.getElementById("qrModal").style.display = "flex";
+    }
+
+    function showQrError() {
+      document.getElementById("qrImg").style.display = "none";
+      document.getElementById("qrError").style.display = "block";
+    }
+
+    function copyQrLink(btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentQrUrl).then(() => {
+          btn.textContent = "Kopyalandı";
+          setTimeout(() => { btn.textContent = "Linki Kopyala"; }, 1800);
+        }).catch(() => {
+          prompt("Linki kopyala:", currentQrUrl);
+        });
+      } else {
+        prompt("Linki kopyala:", currentQrUrl);
+      }
+    }
+
+    function openCart() {
+      let html = "";
+      let total = 0;
+      for (const id in cart) {
+        const item = MENU.find(m => m.id === Number(id));
+        const sub = item.price * cart[id];
+        total += sub;
+        html += `<div class="summary-row"><span>${item.name} x${cart[id]}</span><strong>${sub} TL</strong></div>`;
+      }
+      document.getElementById("summaryList").innerHTML = html;
+      document.getElementById("summaryTotal").textContent = `Toplam Tahmini Tutar: ${total} TL`;
+      document.getElementById("cartModal").style.display = "flex";
+    }
+
+    function closeModals() {
+      document.getElementById("qrModal").style.display = "none";
+      document.getElementById("cartModal").style.display = "none";
+    }
+
+    renderCats();
+    renderMenu();
+  </script>
+</body>
+</html>
